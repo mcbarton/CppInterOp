@@ -28,7 +28,7 @@ and to activate the emsdk environment on Linux and osx execute (we are defining 
 ```bash
 ./emsdk/emsdk activate 6.0.8
 source ./emsdk/emsdk_env.sh
-export SYSROOT_PATH=$EMSDK/emsdk/upstream/emscripten/cache/sysroot
+export SYSROOT_PATH=$EMSDK/upstream/emscripten/cache/sysroot
 ```
 
 and on Windows execute in Powershell
@@ -76,7 +76,6 @@ emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release \
                         -DLLVM_ENABLE_ZSTD=OFF \
                         -DLLVM_ENABLE_LIBXML2=OFF \
                         -DCLANG_ENABLE_STATIC_ANALYZER=OFF \
-                        -DCLANG_ENABLE_ARCMT=OFF \
                         -DCLANG_ENABLE_BOOTSTRAP=OFF \
                         -DCMAKE_CXX_FLAGS="-Dwait4=__syscall_wait4" \
                         -DLLVM_INCLUDE_BENCHMARKS=OFF                   \
@@ -87,9 +86,9 @@ emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release \
                         -DCLANG_BUILD_TOOLS=OFF                         \
                         -DCMAKE_C_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" \
                         -DCMAKE_CXX_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" \
-			-DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" \
+			            -DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" \
                         -DLLVM_ENABLE_LTO=Full \
-			-DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" \
+			            -DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" \
                         ../llvm
 EMCC_CFLAGS="-fwasm-exceptions" emmake ninja ClangReplInterpreterTests
 node ./tools/clang/unittests/Interpreter/ClangReplInterpreterTests.js
@@ -108,7 +107,6 @@ emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release `
                         -DLLVM_ENABLE_ZSTD=OFF `
                         -DLLVM_ENABLE_LIBXML2=OFF `
                         -DCLANG_ENABLE_STATIC_ANALYZER=OFF `
-                        -DCLANG_ENABLE_ARCMT=OFF `
                         -DCLANG_ENABLE_BOOTSTRAP=OFF `
                         -DCMAKE_CXX_FLAGS="-Dwait4=__syscall_wait4" `
                         -DLLVM_INCLUDE_BENCHMARKS=OFF                   `
@@ -119,9 +117,9 @@ emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release `
                         -DCLANG_BUILD_TOOLS=OFF                         `
                         -DCMAKE_C_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" `
                         -DCMAKE_CXX_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" `
-			-DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" `
+			            -DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" `
                         -DLLVM_ENABLE_LTO=Full `
-			-DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" `
+			            -DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" `
                         ..\llvm
 $env:EMCC_CFLAGS="-fwasm-exceptions"
 emmake ninja ClangReplInterpreterTests
