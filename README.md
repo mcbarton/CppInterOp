@@ -104,18 +104,11 @@ git clone --depth=1 https://github.com/compiler-research/cppyy-backend.git
 
 #### Setup Clang-REPL
 
-Clone the 22.x release of the LLVM project repository.
+Clone the 23.x release of the LLVM project repository.
 
 ```bash
-git clone --depth=1 --branch release/22.x https://github.com/llvm/llvm-project.git
+git clone --depth=1 --branch release/23.x https://github.com/llvm/llvm-project.git
 cd llvm-project
-```
-
-If you want to have out-of-process JIT execution enabled in CppInterOp, then apply this patch on Linux-x86_64 and MacOS arm64 environment.
-> Note that this patch will not work for Windows because out-of-process JIT execution is currently implemented for Linux-x86_64 and MacOS arm64 only.
-
-```bash
-git apply -v ../CppInterOp/patches/llvm/clang20-1-out-of-process.patch
 ```
 
 ##### Build Clang-REPL
@@ -127,7 +120,7 @@ command
 ```bash
 mkdir build 
 cd build 
-cmake -DLLVM_ENABLE_PROJECTS=clang                                  \
+cmake -G Ninja -DLLVM_ENABLE_PROJECTS=clang                                  \
                 -DLLVM_TARGETS_TO_BUILD="host;NVPTX"                \
                 -DCMAKE_BUILD_TYPE=Release                          \
                 -DLLVM_ENABLE_ASSERTIONS=ON                         \
@@ -136,7 +129,7 @@ cmake -DLLVM_ENABLE_PROJECTS=clang                                  \
                 -DCLANG_ENABLE_FORMAT=OFF                           \
                 -DCLANG_ENABLE_BOOTSTRAP=OFF                        \
                 ../llvm
-cmake --build . --target clang clang-repl --parallel $(nproc --all)
+cmake --build . --target clang clang-repl
 ```
 
 Note the 'llvm-project' directory location by executing
@@ -150,12 +143,11 @@ cd ../
 ##### Build Clang-REPL with Out-of-Process JIT Execution
 
 To have ``Out-of-Process JIT Execution`` enabled, run following commands to build clang and clang-repl to support this feature:
-> Only for Linux x86_64 and MacOS arm64
 
 ```bash
 mkdir build 
 cd build 
-cmake -DLLVM_ENABLE_PROJECTS="clang;compiler-rt"                   \
+cmake -G Ninja  -DLLVM_ENABLE_PROJECTS="clang;compiler-rt"                   \
               -DLLVM_TARGETS_TO_BUILD="host;NVPTX"                \
               -DCMAKE_BUILD_TYPE=Release                          \
               -DLLVM_ENABLE_ASSERTIONS=ON                         \
@@ -169,13 +161,19 @@ cmake -DLLVM_ENABLE_PROJECTS="clang;compiler-rt"                   \
 ###### For Linux x86_64
 
 ```bash
-cmake --build . --target clang clang-repl llvm-jitlink-executor orc_rt-x86_64 --parallel $(nproc --all)
+cmake --build . --target clang clang-repl llvm-jitlink-executor orc_rt-x86_64
 ```
 
-###### For MacOS arm64
+###### For Linux x8
 
 ```bash
-cmake --build . --target clang clang-repl llvm-jitlink-executor orc_rt_osx --parallel $(sysctl -n hw.ncpu)
+cmake --build . --target clang clang-repl llvm-jitlink-executor orc_rt-aarch64
+```
+
+###### For MacOS
+
+```bash
+cmake --build . --target clang clang-repl llvm-jitlink-executor orc_rt_osx
 ```
 
 Note the 'llvm-project' directory location by executing
@@ -209,8 +207,8 @@ Now CppInterOp can be built. This can be done by executing
 ```bash
 mkdir CppInterOp/build/
 cd CppInterOp/build/
-cmake -DBUILD_SHARED_LIBS=ON -DLLVM_DIR=$LLVM_DIR/build/lib/cmake/llvm -DClang_DIR=$LLVM_DIR/build/lib/cmake/clang -DCMAKE_INSTALL_PREFIX=$CPPINTEROP_DIR ..
-cmake --build . --target install --parallel $(nproc --all)
+cmake -G Ninja  -DBUILD_SHARED_LIBS=ON -DLLVM_DIR=$LLVM_DIR/build/lib/cmake/llvm -DClang_DIR=$LLVM_DIR/build/lib/cmake/clang -DCMAKE_INSTALL_PREFIX=$CPPINTEROP_DIR ..
+cmake --build . --target install
 ```
 
 > Out-of-process JIT auto-enables when CppInterOp is built against
@@ -224,7 +222,7 @@ cmake --build . --target install --parallel $(nproc --all)
 To test the built CppInterOp execute the following command in the CppInterOP build folder on Linux and MacOS
 
 ```bash
-cmake --build . --target check-cppinterop --parallel $(nproc --all)
+cmake --build . --target check-cppinterop
 ```
 
 Now go back to the top level directory in which your building CppInterOP
@@ -265,7 +263,7 @@ git clone --depth=1 --branch v1.3 https://github.com/root-project/cling.git
 git clone --depth=1 -b cling-llvm20-20260119-01 https://github.com/root-project/llvm-project.git
 mkdir llvm-project/build
 cd llvm-project/build
-cmake -DLLVM_ENABLE_PROJECTS=clang                                 \
+cmake -G Ninja  -DLLVM_ENABLE_PROJECTS=clang                                 \
                 -DLLVM_EXTERNAL_PROJECTS=cling                     \
                 -DLLVM_EXTERNAL_CLING_SOURCE_DIR=../../cling       \
                 -DLLVM_TARGETS_TO_BUILD="host;NVPTX"               \
@@ -276,8 +274,8 @@ cmake -DLLVM_ENABLE_PROJECTS=clang                                 \
                 -DCLANG_ENABLE_FORMAT=OFF                          \
                 -DCLANG_ENABLE_BOOTSTRAP=OFF                       \
                 ../llvm
-cmake --build . --target clang --parallel $(nproc --all)
-cmake --build . --target cling --parallel $(nproc --all)
+cmake --build . --target clang
+cmake --build . --target cling
 ```
 
 Note the 'llvm-project' directory location by executing the following
@@ -313,8 +311,8 @@ Now CppInterOp can be built. This can be done by executing
 ```bash
 mkdir CppInterOp/build/
 cd CppInterOp/build/
-cmake -DBUILD_SHARED_LIBS=ON -DCPPINTEROP_USE_CLING=ON -DCPPINTEROP_USE_REPL=Off -DCling_DIR=$LLVM_DIR/build/tools/cling -DLLVM_DIR=$LLVM_DIR/build/lib/cmake/llvm -DClang_DIR=$LLVM_DIR/build/lib/cmake/clang -DCMAKE_INSTALL_PREFIX=$CPPINTEROP_DIR ..
-cmake --build . --target install --parallel $(nproc --all)
+cmake -G Ninja  -DBUILD_SHARED_LIBS=ON -DCPPINTEROP_USE_CLING=ON -DCPPINTEROP_USE_REPL=Off -DCling_DIR=$LLVM_DIR/build/tools/cling -DLLVM_DIR=$LLVM_DIR/build/lib/cmake/llvm -DClang_DIR=$LLVM_DIR/build/lib/cmake/clang -DCMAKE_INSTALL_PREFIX=$CPPINTEROP_DIR ..
+cmake --build . --target install
 ```
 
 #### Testing CppInterOp
@@ -322,7 +320,7 @@ cmake --build . --target install --parallel $(nproc --all)
 To test the built CppInterOp execute the following command in the CppInterOP build folder on Linux and MacOS
 
 ```bash
-cmake --build . --target check-cppinterop --parallel $(nproc --all)
+cmake --build . --target check-cppinterop
 ```
 
 Now go back to the top level directory in which your building CppInterOP
@@ -454,10 +452,10 @@ git clone --depth=1 https://github.com/compiler-research/cppyy-backend.git
 
 #### Setup Clang-REPL
 
-Clone the 22.x release of the LLVM project repository.
+Clone the 23.x release of the LLVM project repository.
 
 ```bash
-git clone --depth=1 --branch release/22.x https://github.com/llvm/llvm-project.git
+git clone --depth=1 --branch release/23.x https://github.com/llvm/llvm-project.git
 cd llvm-project
 ```
 
@@ -470,7 +468,7 @@ Clang-REPL along with it) by executing the following
 $env:ncpus = $([Environment]::ProcessorCount)
 mkdir build 
 cd build 
-cmake   -DLLVM_ENABLE_PROJECTS=clang                  `
+cmake  -G Ninja  -DLLVM_ENABLE_PROJECTS=clang                  `
         -DLLVM_TARGETS_TO_BUILD="host;NVPTX"          `
         -DCMAKE_BUILD_TYPE=Release                    `
         -DLLVM_ENABLE_ASSERTIONS=ON                   `
@@ -479,7 +477,7 @@ cmake   -DLLVM_ENABLE_PROJECTS=clang                  `
         -DCLANG_ENABLE_FORMAT=OFF                     `
         -DCLANG_ENABLE_BOOTSTRAP=OFF                  `
         ..\llvm
-cmake --build . --target clang clang-repl --parallel $env:ncpus
+cmake --build . --target clang clang-repl
 ```
 
 Note the 'llvm-project' directory location by executing the following
@@ -507,8 +505,8 @@ Now CppInterOp can be built. This can be done by executing
 ```powershell
 mkdir CppInterOp\build\
 cd CppInterOp\build\
-cmake -DLLVM_DIR=$env:LLVM_DIR\build\lib\cmake\llvm -DClang_DIR=$env:LLVM_DIR\build\lib\cmake\clang -DCMAKE_INSTALL_PREFIX=$env:CPPINTEROP_DIR ..
-cmake --build . --target install --parallel $env:ncpus
+cmake -G Ninja  -DLLVM_DIR=$env:LLVM_DIR\build\lib\cmake\llvm -DClang_DIR=$env:LLVM_DIR\build\lib\cmake\clang -DCMAKE_INSTALL_PREFIX=$env:CPPINTEROP_DIR ..
+cmake --build . --target install
 ```
 
 #### Testing CppInterOp
@@ -517,7 +515,7 @@ To test the built CppInterOp execute the following command in the CppInterOP bui
 and
 
 ```powershell
-cmake --build . --target check-cppinterop --parallel $env:ncpus
+cmake --build . --target check-cppinterop
 ```
 
 </details>
@@ -553,7 +551,7 @@ $env:PWD_DIR= $PWD.Path
 $env:CLING_DIR="$env:PWD_DIR\cling"
 mkdir llvm-project\build
 cd llvm-project\build
-cmake   -DLLVM_ENABLE_PROJECTS=clang                  `
+cmake -G Ninja   -DLLVM_ENABLE_PROJECTS=clang                  `
         -DLLVM_EXTERNAL_PROJECTS=cling                `
         -DLLVM_EXTERNAL_CLING_SOURCE_DIR="$env:CLING_DIR"   `
         -DLLVM_TARGETS_TO_BUILD="host;NVPTX"          `
@@ -564,8 +562,8 @@ cmake   -DLLVM_ENABLE_PROJECTS=clang                  `
         -DCLANG_ENABLE_FORMAT=OFF                     `
         -DCLANG_ENABLE_BOOTSTRAP=OFF                  `
         ../llvm
-cmake --build . --target clang --parallel $env:ncpus
-cmake --build . --target cling --parallel $env:ncpus
+cmake --build . --target clang
+cmake --build . --target cling
 ```
 
 Note the 'llvm-project' directory location by executing the following
@@ -595,8 +593,8 @@ Now CppInterOp can be built. This can be done by executing
 ```powershell
 mkdir CppInterOp\build\
 cd CppInterOp\build\
-cmake -DCPPINTEROP_USE_CLING=ON -DCPPINTEROP_USE_REPL=Off -DCling_DIR=$env:LLVM_DIR\build\tools\cling -DLLVM_DIR=$env:LLVM_DIR\build\lib\cmake\llvm -DClang_DIR=$env:LLVM_DIR\build\lib\cmake\clang -DCMAKE_INSTALL_PREFIX=$env:CPPINTEROP_DIR ..
-cmake --build . --target install --parallel $env:ncpus
+cmake -G Ninja  -DCPPINTEROP_USE_CLING=ON -DCPPINTEROP_USE_REPL=Off -DCling_DIR=$env:LLVM_DIR\build\tools\cling -DLLVM_DIR=$env:LLVM_DIR\build\lib\cmake\llvm -DClang_DIR=$env:LLVM_DIR\build\lib\cmake\clang -DCMAKE_INSTALL_PREFIX=$env:CPPINTEROP_DIR ..
+cmake --build . --target install
 ```
 
 #### Testing CppInterOp
@@ -605,7 +603,7 @@ To test the built CppInterOp execute the following command in the CppInterOP bui
 and
 
 ```powershell
-cmake --build . --target check-cppinterop --parallel $env:ncpus
+cmake --build . --target check-cppinterop
 ```
 
 </details>
