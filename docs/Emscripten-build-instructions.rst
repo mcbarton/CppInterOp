@@ -45,7 +45,7 @@ and to activate the emsdk environment on Linux and osx execute
 
    ./emsdk/emsdk activate 6.0.8
    source ./emsdk/emsdk_env.sh
-   export SYSROOT_PATH=$EMSDK/emsdk/upstream/emscripten/cache/sysroot
+   export SYSROOT_PATH=$EMSDK/upstream/emscripten/cache/sysroot
 
 and on Windows execute in Powershell
 
@@ -94,7 +94,6 @@ and osx
                  -DLLVM_ENABLE_ZSTD=OFF \
                  -DLLVM_ENABLE_LIBXML2=OFF \
                  -DCLANG_ENABLE_STATIC_ANALYZER=OFF \
-                 -DCLANG_ENABLE_ARCMT=OFF \
                  -DCLANG_ENABLE_BOOTSTRAP=OFF \
                  -DCMAKE_CXX_FLAGS="-Dwait4=__syscall_wait4" \
                  -DLLVM_INCLUDE_BENCHMARKS=OFF                   \
@@ -105,7 +104,7 @@ and osx
                  -DCLANG_BUILD_TOOLS=OFF                         \
                  -DCMAKE_C_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" \
                  -DCMAKE_CXX_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" \
-		 -DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" \
+		         -DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" \
                  -DLLVM_ENABLE_LTO=Full \
                  -DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" \
                  ../llvm
@@ -126,7 +125,6 @@ or executing
                         -DLLVM_ENABLE_ZSTD=OFF `
                         -DLLVM_ENABLE_LIBXML2=OFF `
                         -DCLANG_ENABLE_STATIC_ANALYZER=OFF `
-                        -DCLANG_ENABLE_ARCMT=OFF `
                         -DCLANG_ENABLE_BOOTSTRAP=OFF `
                         -DCMAKE_CXX_FLAGS="-Dwait4=__syscall_wait4" `
                         -DLLVM_INCLUDE_BENCHMARKS=OFF                   `
@@ -137,7 +135,7 @@ or executing
                         -DCLANG_BUILD_TOOLS=OFF                         `
                         -DCMAKE_C_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" `
                         -DCMAKE_CXX_FLAGS_RELEASE="-Oz -g0 -DNDEBUG -mno-tail-call" `
-			-DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" `
+			            -DCMAKE_EXE_LINKER_FLAGS="-mno-tail-call" `
                         -DLLVM_ENABLE_LTO=Full `
                         -DCROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++" `
                         ..\llvm
@@ -359,7 +357,7 @@ by executing (replace LLVM_VERSION with the version of llvm you are building aga
            -DCMAKE_PREFIX_PATH=$PREFIX                                    \
            -DCMAKE_INSTALL_PREFIX=$PREFIX                                 \
            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ON                         \
-	   -DXEUS_CPP_RESOURCE_DIR="$LLVM_BUILD_DIR/lib/clang/$LLVM_VERSION" \
+	       -DXEUS_CPP_RESOURCE_DIR="$LLVM_BUILD_DIR/lib/clang/$LLVM_VERSION" \
            -DSYSROOT_PATH=$SYSROOT_PATH                                   \
            ..
    emmake ninja install
@@ -379,7 +377,7 @@ and on Windows by executing
            -DCMAKE_PREFIX_PATH="$env:PREFIX"                              `
            -DCMAKE_INSTALL_PREFIX="$env:PREFIX"                           `
            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ON                         `
-	   -DXEUS_CPP_RESOURCE_DIR="$env:LLVM_BUILD_DIR/lib/clang/$env:LLVM_VERSION" `
+	       -DXEUS_CPP_RESOURCE_DIR="$env:LLVM_BUILD_DIR/lib/clang/$env:LLVM_VERSION" `
            -DSYSROOT_PATH="$env:SYSROOT_PATH"                              `
            ..
    emmake ninja install
