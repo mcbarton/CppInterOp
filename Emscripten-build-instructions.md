@@ -61,6 +61,7 @@ On Windows execute the following
 cd .\llvm-project\
 cp -r ..\ci-workflows\recipes\llvm-wasm\patches\emscripten-clang23*
 git apply -v emscripten-clang23-1-enable_exception_handling.patch
+git apply -v emscripten-clang23-2-wasm_executor_target_machine_leak.patch
 ```
 
 We are now in a position to build an emscripten build of llvm by executing the following on Linux
