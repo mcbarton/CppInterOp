@@ -28,6 +28,10 @@ inputs:
     required: false
     default: 'false'
     description: 'matrix.wasm. Gates emscripten cross-build vs native steps.'
+  build_profile:
+    required: false
+    default: ''
+    description: 'Selects build flags for CppInterOp build.'
 
 runs:
   using: composite
@@ -289,6 +293,15 @@ runs:
       shell: bash -l {0}
       run: |
         set -e
+        WASM_CMAKE_ARGS=()
+
+        case "${{ inputs.build_profile }}" in
+          debug)
+            WASM_CMAKE_ARGS+=(
+                "-DCPPINTEROP_LIBRARY_WASM_FLAGS=-Oz -gsource-map"
+            )
+            ;;
+        esac
         micromamba create -f environment-wasm.yml --platform=emscripten-wasm32 -c https://prefix.dev/emscripten-forge/6x -c https://prefix.dev/conda-forge
         export SYSROOT_PATH=$PWD/emsdk-cache/emsdk-main/upstream/emscripten/cache/sysroot
         export PREFIX=$MAMBA_ROOT_PREFIX/envs/CppInterOp-wasm
@@ -329,7 +342,7 @@ runs:
                 -DCMAKE_INSTALL_PREFIX=$PREFIX      \
                 -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ON            \
                 -DLLVM_ENABLE_WERROR=On                      \
-                -DSYSROOT_PATH=$SYSROOT_PATH                     \
+                -DSYSROOT_PATH=$SYSROOT_PATH        "${WASM_CMAKE_ARGS[@]}"             \
                 ../
         fi
         emmake ninja check-cppinterop
@@ -456,6 +469,13 @@ runs:
       shell: bash -l {0}
       run: |
         set -e
+        WASM_CMAKE_ARGS=()
+
+        case "${{ inputs.build_profile }}" in
+          debug)
+            WASM_CMAKE_ARGS+=("-DCPPINTEROP_LIBRARY_WASM_FLAGS=-Oz -gsource-map")
+            ;;
+        esac
         # Build CppInterOp next to cling and llvm-project.
         # See native-shared site above re: stale build/ on local repro.
         rm -rf build_static
@@ -486,7 +506,7 @@ runs:
                 -DCMAKE_INSTALL_PREFIX=${{ env.PREFIX }}     \
                 -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ON            \
                 -DLLVM_ENABLE_WERROR=On                      \
-                -DSYSROOT_PATH=${{ env.SYSROOT_PATH }}                  \
+                -DSYSROOT_PATH=${{ env.SYSROOT_PATH }}        "${WASM_CMAKE_ARGS[@]}"          \
                 ../
         fi
         os="${{ matrix.os }}"
